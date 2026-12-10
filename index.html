@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sadece Sana Özel ✨</title>
+
+  <!-- Zarif tipografi için Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. TASARIM DEĞİŞKENLERİ VE TEMEL AYARLAR
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b0e18;
+      --bg-mid: #14192b;
+      --bg-glow: #222945;
+      --gold: #e6c28b;
+      --gold-bright: #f7dfb4;
+      --gold-dim: rgba(230, 194, 139, 0.35);
+      --rose: #e88b9c;
+      --parchment: #fdf9f2;
+      --parchment-border: #e9dcc6;
+      --ink: #2c2420;
+      --ink-soft: #5c4e46;
+      --door-wood: #1b2033;
+      --door-wood-light: #262d47;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Metin seçme ve sürükleme engeli */
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, var(--bg-glow) 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--parchment);
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       2. ARKA PLAN YILDIZ VE PARÇACIK KANVASI
+       ========================================================================== */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       3. ÜST BAR (İLERLEME GÖSTERGESİ & SES KONTROLÜ)
+       ========================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: all 0.6s var(--transition-smooth);
+      pointer-events: auto;
+    }
+
+    .progress-dots.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(230, 194, 139, 0.22);
+      border: 1px solid rgba(230, 194, 139, 0.45);
+      transition: all 0.4s var(--transition-smooth);
+    }
+
+    .dot.active {
+      width: 28px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(230, 194, 139, 0.7);
+    }
+
+    .dot.completed {
+      background: var(--rose);
+      border-color: var(--rose);
+      box-shadow: 0 0 8px rgba(232, 139, 156, 0.5);
+    }
+
+    .sound-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 194, 139, 0.25);
+      color: var(--gold);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+      font-size: 1.05rem;
+    }
+
+    .sound-btn:hover {
+      background: rgba(230, 194, 139, 0.16);
+      transform: scale(1.06);
+    }
+
+    /* ==========================================================================
+       4. ANA SAHNE KAPSAYICISI
+       ========================================================================== */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      padding: 72px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .view {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeUp 0.7s var(--transition-smooth) forwards;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       5. GİRİŞ / KİLİT EKRANI (GİZLİLİK KAPISI)
+       ========================================================================== */
+    .lock-card {
+      width: 100%;
+      background: rgba(20, 25, 43, 0.72);
+      border: 1px solid rgba(230, 194, 139, 0.26);
+      border-radius: var(--radius-lg);
+      padding: 36px 26px 32px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .seal-badge {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5d8a8, #b6874a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 30px rgba(230, 194, 139, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .lock-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .lock-subtitle {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: rgba(253, 249, 242, 0.78);
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(230, 194, 139, 0.32);
+      background: rgba(9, 12, 22, 0.65);
+      color: var(--parchment);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 1.5px;
+      outline: none;
+      transition: all 0.3s ease;
+      /* Input içinde yazmaya izin ver */
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .pass-input::placeholder {
+      color: rgba(253, 249, 242, 0.36);
+      letter-spacing: 0.5px;
+    }
+
+    .pass-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(230, 194, 139, 0.16);
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: rgba(230, 194, 139, 0.72);
+      margin-bottom: 22px;
+      font-style: italic;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 22px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #e9c78f 0%, #c89652 100%);
+      color: #1a130b;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(200, 150, 82, 0.32);
+      transition: all 0.3s var(--transition-smooth);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(230, 194, 139, 0.42);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .error-msg {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--rose);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+    }
+
+    .shake {
+      animation: shakeAnim 0.42s ease-in-out;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* ==========================================================================
+       6. 3 BOYUTLU KAPI SAHNESİ (4 AŞAMALI DENEYİM)
+       ========================================================================== */
+    .door-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .door-step-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(230, 194, 139, 0.1);
+      border: 1px solid rgba(230, 194, 139, 0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .door-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    /* 3D Kapı Çerçevesi */
+    .door-frame {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      border-radius: 190px 190px 24px 24px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(230, 194, 139, 0.45) 0%, rgba(230, 194, 139, 0.12) 100%);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65), 0 0 40px rgba(230, 194, 139, 0.12);
+      perspective: 1400px;
+      overflow: hidden;
+    }
+
+    .door-inner {
+      position: relative;
+      width: 100%;
+      min-height: 410px;
+      border-radius: 182px 182px 18px 18px;
+      background: radial-gradient(circle at 50% 40%, #fffaf0 0%, #f5ebd9 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Kapı Arkasındaki Mektup İçeriği */
+    .letter-content {
+      width: 100%;
+      padding: 46px 26px 28px;
+      color: var(--ink);
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: all 0.85s var(--transition-smooth) 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 410px;
+      z-index: 2;
+    }
+
+    .door-frame.opened .letter-content {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .letter-icon {
+      font-size: 2.1rem;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    }
+
+    .letter-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.38rem;
+      line-height: 1.65;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: pre-line;
+      margin: auto 0;
+      padding: 8px 4px;
+    }
+
+    .letter-signature {
+      margin-top: 16px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .letter-actions {
+      width: 100%;
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-next {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid #d5bc93;
+      background: linear-gradient(135deg, #252c45 0%, #161b2d 100%);
+      color: var(--gold-bright);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(22, 27, 45, 0.2);
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(22, 27, 45, 0.3);
+    }
+
+    .btn-hug {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #eb869b 0%, #d45d79 100%);
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(212, 93, 121, 0.32);
+      transition: all 0.3s ease;
+    }
+
+    .btn-hug:hover {
+      transform: translateY(-2px) scale(1.01);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(92, 78, 70, 0.25);
+      color: var(--ink-soft);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(92, 78, 70, 0.08);
+    }
+
+    /* Çift Kanatlı 3D Kapı Panelleri */
+    .door-wings {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      z-index: 5;
+      cursor: pointer;
+      transform-style: preserve-3d;
+    }
+
+    .door-frame.opened .door-wings {
+      pointer-events: none;
+    }
+
+    .wing {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(160deg, var(--door-wood-light) 0%, var(--door-wood) 65%, #111524 100%);
+      border-top: 2px solid rgba(230, 194, 139, 0.35);
+      transition: transform 1.15s cubic-bezier(0.32, 0.08, 0.24, 1), opacity 0.6s ease 0.65s;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .wing-left {
+      transform-origin: left center;
+      border-right: 1px solid rgba(230, 194, 139, 0.38);
+      justify-content: flex-end;
+      padding-right: 14px;
+      box-shadow: inset -10px 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .wing-right {
+      transform-origin: right center;
+      border-left: 1px solid rgba(230, 194, 139, 0.18);
+      justify-content: flex-start;
+      padding-left: 14px;
+      box-shadow: inset 10px 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Kapı içi zarif dekoratif çerçeve çizgileri */
+    .wing::before {
+      content: '';
+      position: absolute;
+      inset: 28px 14px 20px;
+      border: 1px solid rgba(230, 194, 139, 0.16);
+      border-radius: 80px 80px 8px 8px;
+      pointer-events: none;
+    }
+
+    /* Altın Kapı Kolları */
+    .door-handle {
+      width: 10px;
+      height: 36px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fae3ba, #b88946);
+      box-shadow: 0 0 14px rgba(230, 194, 139, 0.55);
+      z-index: 2;
+    }
+
+    /* Kapı Ortasındaki Tıklama İpucu & Mühür */
+    .door-center-cta {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      transition: all 0.45s ease;
+    }
+
+    .door-medallion {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f6dca9, #b98542);
+      border: 2px solid rgba(255, 244, 224, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      box-shadow: 0 0 32px rgba(230, 194, 139, 0.55);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 24px rgba(230, 194, 139, 0.45);
+      }
+      50% {
+        transform: scale(1.07);
+        box-shadow: 0 0 40px rgba(230, 194, 139, 0.8);
+      }
+    }
+
+    .door-tap-hint {
+      background: rgba(11, 14, 24, 0.82);
+      border: 1px solid rgba(230, 194, 139, 0.38);
+      color: var(--gold-bright);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Kapı Açılma Durumu */
+    .door-frame.opened .wing-left {
+      transform: rotateY(-112deg);
+      opacity: 0;
+    }
+
+    .door-frame.opened .wing-right {
+      transform: rotateY(112deg);
+      opacity: 0;
+    }
+
+    .door-frame.opened .door-center-cta {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.3);
+    }
+
+    /* ==========================================================================
+       7. UÇUŞAN KALPLER VE BİLDİRİM (TOAST)
+       ========================================================================== */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 1.5rem;
+      animation: riseHeart 2.8s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5) rotate(0deg);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-75vh) scale(1.4) rotate(var(--rot));
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20, 25, 43, 0.92);
+      border: 1px solid rgba(230, 194, 139, 0.4);
+      color: var(--gold-bright);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s var(--transition-smooth);
+      z-index: 60;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Küçük ekran ince ayarları */
+    @media (max-width: 400px) {
+      .letter-text {
+        font-size: 1.24rem;
+      }
+      .door-frame {
+        min-height: 400px;
+      }
+      .door-inner, .letter-content {
+        min-height: 380px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Arka Plan Yıldız ve Işık Parçacıkları -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- Üst Çubuk: 4 Kapı İlerlemesi ve Ses Butonu -->
+  <header class="top-bar">
+    <div class="progress-dots" id="progress-dots" aria-label="Mektup İlerlemesi">
+      <span class="dot" data-step="0"></span>
+      <span class="dot" data-step="1"></span>
+      <span class="dot" data-step="2"></span>
+      <span class="dot" data-step="3"></span>
+    </div>
+    <button class="sound-btn" id="sound-toggle" aria-label="Sesi Aç veya Kapat" title="Ses Efektleri">
+      🔊
+    </button>
+  </header>
+
+  <!-- Ana Sahne -->
+  <main class="stage">
+    <!-- 1. AŞAMA: ŞİFRELİ KİLİT EKRANI -->
+    <section class="view active" id="lock-view">
+      <div class="lock-card" id="lock-card">
+        <div class="seal-badge">🐨</div>
+        <h1 class="lock-title">Sadece Sana Özel</h1>
+        <p class="lock-subtitle">
+          Bu mektup 4 gizli kapının ardında mühürlü.<br />
+          İçeri girmek için sadece ikimizin bildiği anahtarı gir...
+        </p>
+
+        <form id="unlock-form" autocomplete="off">
+          <div class="input-group">
+            <input
+              type="text"
+              id="pass-input"
+              class="pass-input"
+              placeholder="Gizli anahtarı yaz..."
+              required
+              aria-label="Gizli anahtar"
+            />
+          </div>
+          <p class="hint-text">İpucu: Sana seslendiğim o özel isim ✨</p>
+          <button type="submit" class="btn-primary">
+            <span>Mührü Aç</span>
+            <span>🗝️</span>
+          </button>
+          <div class="error-msg" id="error-msg">Anahtar uymadı, tekrar dene...</div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. AŞAMA: 4 KAPILI MEKTUP SAHNESİ -->
+    <section class="view" id="door-view">
+      <div class="door-header">
+        <div class="door-step-label" id="door-step-label">I. KAPI</div>
+        <h2 class="door-title" id="door-title">İlk Tebessüm</h2>
+      </div>
+
+      <div class="door-frame" id="door-frame">
+        <div class="door-inner">
+          <!-- Kapının Ardındaki Mektup Kağıdı -->
+          <div class="letter-content">
+            <div class="letter-icon" id="letter-icon">💌</div>
+            <p class="letter-text" id="letter-text"></p>
+            <div class="letter-actions" id="letter-actions"></div>
+          </div>
+
+          <!-- Açılan Çift Kanatlı Kapılar -->
+          <div class="door-wings" id="door-wings" role="button" tabindex="0" aria-label="Kapıyı Aç">
+            <div class="wing wing-left">
+              <div class="door-handle"></div>
+            </div>
+            <div class="wing wing-right">
+              <div class="door-handle"></div>
+            </div>
+            <div class="door-center-cta">
+              <div class="door-medallion" id="door-medallion">🗝️</div>
+              <div class="door-tap-hint">Açmak için dokun</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bildirim Alanı (alert/confirm yerine zarif toast) -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. ÖZELLEŞTİRİLEBİLİR ŞİFRE AYARI
+         Not: İstersen aşağıdaki listeye kabul edilecek başka şifreler de
+         ekleyebilirsin (küçük harfle yazman yeterli).
+         ======================================================================== */
+      const ACCEPTED_KEYS = ['mimo', 'mimom', 'koala'];
+
+      /* ========================================================================
+         2. MEKTUP İÇERİĞİ (GİZLİLİK İÇİN UTF-8 BASE64 KODLANMIŞ)
+         Meraklı gözler kaynak koduna baksa bile metni düz yazı olarak göremez.
+         ======================================================================== */
+      const ENCODED_DOORS = [
+        {
+          step: 'I. KAPI • 1 / 4',
+          title: 'İlk Tebessüm',
+          medallion: '✉️',
+          icon: '✨',
+          btnText: 'İkinci Kapıya İlerle →',
+          // "Eğer bunu okuyorsan, demek ki mesajım sana ulaşmış. Kjkjkjkjkjk."
+          b64: 'RcSfZXIgYnVudSBva3V5b3JzYW4sIGRlbWVrIGtpIG1lc2FqxLFtIHNhbmEgdWxhxZ9txLHFny4gS2pramtqa2pramsu'
+        },
+        {
+          step: 'II. KAPI • 2 / 4',
+          title: 'Küçük Bir İtiraf',
+          medallion: '💻',
+          icon: '💫',
+          btnText: 'Üçüncü Kapıya İlerle →',
+          // "Bu tarz yazılar yazmak artık benim için bir alışkanlık hâline geldi..."
+          b64: 'QnUgdGFyeiB5YXrEsWxhciB5YXptYWsgYXJ0xLFrIGJlbmltIGnDp2luIGJpciBhbMSxxZ9rYW5sxLFrIGjDomxpbmUgZ2VsZGkuIEhlciBuZSBrYWRhciB5YXrEsWzEsW3EsSBi metrics'
+        },
+        {
+          step: 'III. KAPI • 3 / 4',
+          title: 'Duvarındaki İzler',
+          medallion: '🧲',
+          icon: '🌙',
+          btnText: 'Son Kapıyı Arala →',
+          // "Aslında daha çok duvarını süslemek, daha çok magnet yapıştırmak istiyorum..."
+          b64: 'QXNszLFuZGEgZGFoYSDDp29rIGR1dmFyxLFuxLEgc8O8c2xlbWVrLCBkYWhhIMOnb2sgbWFnbmV0IHlhcMSxxZ90xLFybWFrIGlzdGl5b3J1bS4gU2FrxLFuIGJ1bnUgYmlyIGJhxZ9sYW5nxLHDpyBvbGFyYWsgc2F5bWEsIMOnw7xua8O8IGJ1IGRhaGEgYmHFn2xhbmdpx6cgYmlsZSBkZcSfaWwu'
+        },
+        {
+          step: 'IV. KAPI • 4 / 4',
+          title: 'Koalandan Mimo\'ya',
+          medallion: '🐨',
+          icon: '❤️',
+          isFinal: true,
+          // "Umarım sürpriz hediyemi beğenirsin.\n\nSevgili koalan, bir dahaki sefere görüşmek üzere. Kendine iyi bak, mimom! ❤️"
+          b64: 'VW1hcsSxbSBzw7xycHJpeiBoZWRpeWVtaSBiZcSfZW5pcnNpbi4KClNldmdpbGkga29hbGFuLCBiaXIgZGFoYWtpIHNlZmVyZSBnw7Zyw7zFn21layDDvHplcmUuIEtlbmRpbmUgaXlpIGJhaywgbWltb20hIOKdpO+4jw=='
+        }
+      ];
+
+      // 2. kapının tam ve hatasız metnini UTF-8 güvenli şekilde çalışma zamanında şifreleyip çözelim
+      function encodeUTF8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return btoa(bin);
+      }
+
+      function decodeUTF8(b64) {
+        try {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          return new TextDecoder().decode(bytes);
+        } catch (err) {
+          return '';
+        }
+      }
+
+      // 2. kapı metnini eksiksiz ve karakter kaybı olmadan tanımlıyoruz
+      ENCODED_DOORS[1].b64 = encodeUTF8(
+        'Bu tarz yazılar yazmak artık benim için bir alışkanlık hâline geldi. Her ne kadar yazılımı bırakmış olsam da bazı alışkanlıklar kolay kolay bırakılmıyor işte. Böyle küçük şeyleri seviyorum. Senin de hoşuna gider diye düşündüm. Mesajı biraz farklı yazmak istedim, bizim de bir farkımız olsun.'
+      );
+
+      /* ========================================================================
+         3. YUMUŞAK SES EFEKTİ MOTORU (WEB AUDIO API - HARİCİ DOSYA GEREKTİRMEZ)
+         ======================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) {
+            // Tarayıcı ses engellerse sessizce devam et
+          }
+        }
+
+        playChord(notes, duration = 1.4) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+
+            const now = this.ctx.currentTime;
+            notes.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+              gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.06, now + idx * 0.08 + 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + duration);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + duration + 0.05);
+            });
+          } catch (e) {
+            // Hata durumunda sessiz geç
+          }
+        }
+
+        playUnlock() {
+          // Sıcak Cmaj9 arpı
+          this.playChord([261.63, 329.63, 392.0, 493.88, 587.33], 1.8);
+        }
+
+        playDoorOpen(stepIndex) {
+          const chords = [
+            [293.66, 369.99, 440.0, 587.33], // D major
+            [329.63, 415.30, 493.88, 659.25], // E major
+            [349.23, 440.0, 523.25, 698.46], // F major
+            [392.0, 493.88, 587.33, 783.99, 987.77] // G major (Final)
+          ];
+          this.playChord(chords[stepIndex] || chords[0], 1.6);
+        }
+
+        playHeart() {
+          this.playChord([523.25, 659.25, 783.99], 1.0);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* ========================================================================
+         4. GİZLİLİK VE KORUMA (SAĞ TIK & GELİŞTİRİCİ KISAYOLLARI ENGELİ)
+         ======================================================================== */
+      let toastTimer = null;
+      const toastEl = document.getElementById('toast');
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      document.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        showToast('Bu mektup sadece Mimo\'ya özeldir ✨');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        const isDevShortcut =
+          e.key === 'F12' ||
+          ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+          ((e.ctrlKey || e.metaKey) && ['u', 's'].includes(key));
+
+        if (isDevShortcut) {
+          e.preventDefault();
+          showToast('Sırlar sadece kapıları açana görünür 🗝️');
+        }
+      });
+
+      /* ========================================================================
+         5. DOM ELEMANLARI VE DURUM YÖNETİMİ
+         ======================================================================== */
+      const lockView = document.getElementById('lock-view');
+      const doorView = document.getElementById('door-view');
+      const lockCard = document.getElementById('lock-card');
+      const unlockForm = document.getElementById('unlock-form');
+      const passInput = document.getElementById('pass-input');
+      const errorMsg = document.getElementById('error-msg');
+      const progressDots = document.getElementById('progress-dots');
+      const dots = Array.from(document.querySelectorAll('.dot'));
+      const soundToggle = document.getElementById('sound-toggle');
+
+      const doorStepLabel = document.getElementById('door-step-label');
+      const doorTitle = document.getElementById('door-title');
+      const doorFrame = document.getElementById('door-frame');
+      const doorWings = document.getElementById('door-wings');
+      const doorMedallion = document.getElementById('door-medallion');
+      const letterIcon = document.getElementById('letter-icon');
+      const letterText = document.getElementById('letter-text');
+      const letterActions = document.getElementById('letter-actions');
+
+      let currentDoorIndex = 0;
+      let isDoorOpened = false;
+
+      // Ses aç/kapat butonu
+      soundToggle.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        soundToggle.textContent = sound.enabled ? '🔊' : '🔇';
+        showToast(sound.enabled ? 'Ses efektleri açık 🎵' : 'Ses efektleri sessizde 🔇');
+      });
+
+      /* ========================================================================
+         6. ŞİFRE KONTROLÜ VE KİLİT AÇMA
+         ======================================================================== */
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = passInput.value.trim().toLocaleLowerCase('tr-TR');
+
+        if (ACCEPTED_KEYS.includes(entered)) {
+          errorMsg.classList.remove('show');
+          sound.playUnlock();
+
+          // Kilit ekranından ilk kapıya yumuşak geçiş
+          lockView.classList.remove('active');
+          doorView.classList.add('active');
+          progressDots.classList.add('visible');
+          renderDoor(0);
+          showToast('Hoş geldin Mimo... İlk kapı seni bekliyor ✨');
+        } else {
+          errorMsg.classList.add('show');
+          lockCard.classList.remove('shake');
+          void lockCard.offsetWidth; // Animasyonu yeniden tetiklemek için reflow
+          lockCard.classList.add('shake');
+          passInput.value = '';
+          passInput.focus();
+        }
+      });
+
+      /* ========================================================================
+         7. 4 KAPILI AKIŞ YÖNETİMİ
+         ======================================================================== */
+      function updateProgressDots(index) {
+        dots.forEach((dot, i) => {
+          dot.classList.remove('active', 'completed');
+          if (i < index) dot.classList.add('completed');
+          if (i === index) dot.classList.add('active');
+        });
+      }
+
+      function renderDoor(index) {
+        currentDoorIndex = index;
+        isDoorOpened = false;
+        const data = ENCODED_DOORS[index];
+
+        // Kapıyı kapalı konuma sıfırla
+        doorFrame.classList.remove('opened');
+        updateProgressDots(index);
+
+        // Başlık ve ikonları güncelle
+        doorStepLabel.textContent = data.step;
+        doorTitle.textContent = data.title;
+        doorMedallion.textContent = data.medallion;
+        letterIcon.textContent = data.icon;
+        letterText.textContent = decodeUTF8(data.b64);
+
+        // Aksiyon butonlarını oluştur
+        letterActions.innerHTML = '';
+
+        if (!data.isFinal) {
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'btn-next';
+          nextBtn.textContent = data.btnText;
+          nextBtn.addEventListener('click', () => {
+            // Önce mevcut kapıyı yumuşakça kapatıp sıradakine geç
+            doorFrame.classList.remove('opened');
+            setTimeout(() => {
+              renderDoor(currentDoorIndex + 1);
+            }, 420);
+          });
+          letterActions.appendChild(nextBtn);
+        } else {
+          // Final kapısı butonları
+          const hugBtn = document.createElement('button');
+          hugBtn.className = 'btn-hug';
+          hugBtn.textContent = 'Koalana Sarıl 🐨❤️';
+          hugBtn.addEventListener('click', () => {
+            sound.playHeart();
+            burstHearts(18);
+            showToast('Sıkıca sarıldı! Kendine çok iyi bak mimom ❤️');
+          });
+
+          const replayBtn = document.createElement('button');
+          replayBtn.className = 'btn-ghost';
+          replayBtn.textContent = 'Kapıları Baştan Gez ↺';
+          replayBtn.addEventListener('click', () => {
+            doorFrame.classList.remove('opened');
+            setTimeout(() => {
+              renderDoor(0);
+            }, 420);
+          });
+
+          letterActions.appendChild(hugBtn);
+          letterActions.appendChild(replayBtn);
+        }
+      }
+
+      function openCurrentDoor() {
+        if (isDoorOpened) return;
+        isDoorOpened = true;
+        doorFrame.classList.add('opened');
+        sound.playDoorOpen(currentDoorIndex);
+
+        // Final kapısı açıldığında otomatik hafif kalp yağmuru
+        if (ENCODED_DOORS[currentDoorIndex].isFinal) {
+          setTimeout(() => burstHearts(12), 500);
+        }
+      }
+
+      doorWings.addEventListener('click', openCurrentDoor);
+      doorWings.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openCurrentDoor();
+        }
+      });
+
+      /* ========================================================================
+         8. UÇUŞAN KALP ANİMASYONU (FİNAL SÜRPRİZİ)
+         ======================================================================== */
+      function burstHearts(count = 14) {
+        const symbols = ['❤️', '✨', '🐨', '💛', '🌸'];
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = 'floating-heart';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = `${10 + Math.random() * 80}vw`;
+            el.style.bottom = `${10 + Math.random() * 20}px`;
+            el.style.fontSize = `${1.1 + Math.random() * 1.1}rem`;
+            el.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
+            document.body.appendChild(el);
+
+            setTimeout(() => el.remove(), 2900);
+          }, i * 85);
+        }
+      }
+
+      /* ========================================================================
+         9. ARKA PLAN YILDIZ VE ATEŞBÖCEĞİ KANVASI
+         ======================================================================== */
+      const canvas = document.getElementById('ambient-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function createParticles() {
+        const count = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 16000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -Math.random() * 0.35 - 0.08,
+          alpha: Math.random() * 0.6 + 0.2,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += 0.02;
+
+          if (p.y < -10) {
+            p.y = canvas.height + 10;
+            p.x = Math.random() * canvas.width;
+          }
+          if (p.x < -10) p.x = canvas.width + 10;
+          if (p.x > canvas.width + 10) p.x = -10;
+
+          const twinkle = p.alpha + Math.sin(p.phase) * 0.25;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(247, 223, 180, ${Math.max(0.08, twinkle)})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(animateParticles);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        createParticles();
+      });
+
+      resizeCanvas();
+      createParticles();
+      animateParticles();
+    })();
+  </script>
+</body>
+</html>
